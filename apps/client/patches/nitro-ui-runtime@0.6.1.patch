@@ -1,0 +1,225 @@
+diff --git a/android/CMakeLists.txt b/android/CMakeLists.txt
+index 963b4a76571eed790f8312a0fdc2c435c09ad7dc..fcb1ddc116e3778cbb6a39cd1e39ab1e272dd490 100644
+--- a/android/CMakeLists.txt
++++ b/android/CMakeLists.txt
+@@ -6,7 +6,8 @@ include("${NITRO_UI_CONFIG_DIRECTORY}/config.cmake")
+ set(NITRO "${NITRO_CORE}/native")
+ find_package(fbjni REQUIRED CONFIG)
+ 
+-set(HERMES_ENABLE_NAPI OFF CACHE BOOL "" FORCE)
++# Build Node-API into libhermesvm.so, so that Node-API addons can use it.
++set(HERMES_ENABLE_NAPI ON CACHE BOOL "" FORCE)
+ set(HERMES_ENABLE_TOOLS OFF CACHE BOOL "" FORCE)
+ set(HERMES_ENABLE_TEST_SUITE OFF CACHE BOOL "" FORCE)
+ set(HERMES_ENABLE_INTL ON CACHE BOOL "" FORCE)
+@@ -93,6 +94,9 @@ add_library(NitroUIRuntime SHARED
+ )
+ target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx" "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/include")
+ target_link_libraries(NitroUIRuntime PRIVATE NitroUILayout NitroLayoutProvider NitroUICore NitroUINetworking NitroUIRenderer NitroUINavigation NitroModules)
++# requireNodeAddon makes the Node-API env.
++target_include_directories(NitroUIRuntime PRIVATE "${NITRO_HERMES}/hermes/include" "${NITRO_HERMES}/hermes/API/napi")
++target_link_libraries(NitroUIRuntime PRIVATE hermesvm)
+ if(NITRO_UI_FRAMEWORK_SOURCE)
+   set_source_files_properties("${NITRO_UI_FRAMEWORK_SOURCE}" PROPERTIES
+     GENERATED TRUE
+@@ -115,3 +119,7 @@ target_link_libraries(NitroUIRuntime PRIVATE jnigraphics android)
+ include("${NITRO_UI_CONFIG_DIRECTORY}/modules.cmake")
+ target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_CONFIG_DIRECTORY}/NitroUIAppOnLoad.cpp")
+ target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_CONFIG_DIRECTORY}")
++
++# Build the Node-API addons in android/node-addons.cmake of the app. Each addon links with hermesvm for napi_*:
++# Android resolves undefined symbols only in linked libraries.
++include("${NITRO_UI_CONFIG_DIRECTORY}/../../android/node-addons.cmake" OPTIONAL)
+diff --git a/android/build.gradle.kts b/android/build.gradle.kts
+index a1103810f6abd92fa7f11bb6d2ec9c7dde392d82..d0391f0cebb98f90b5e3e849386b90dada802c78 100644
+--- a/android/build.gradle.kts
++++ b/android/build.gradle.kts
+@@ -76,6 +76,8 @@ android {
+           "-DNITRO_UI_CONFIG_DIRECTORY=${configDirectory.absolutePath}",
+         )
+         targets += "NitroUIRuntime"
++        // The app's Node-API addons, by CMake target (see node-addons.cmake in CMakeLists.txt).
++        targets += providers.gradleProperty("nitroUINodeAddons").map { it.split(",") }.getOrElse(emptyList())
+         cppFlags += listOf("-std=c++20")
+       }
+     }
+diff --git a/android/src/main/cpp/AndroidRuntime.cpp b/android/src/main/cpp/AndroidRuntime.cpp
+index 0862ffde54335b9d43bd89761bab0e433e194a4a..17641e514b5d8574445181371ccb3bbd2e3563e7 100644
+--- a/android/src/main/cpp/AndroidRuntime.cpp
++++ b/android/src/main/cpp/AndroidRuntime.cpp
+@@ -4,7 +4,10 @@
+ #include <NitroModules/InstallNitro.hpp>
+ #include <NitroUILayout/InstallHermesBindings.hpp>
+ #include <NitroUINetworking/WebSocketRuntime.hpp>
++#include <algorithm>
++#include <filesystem>
+ #include <jsi/instrumentation.h>
++#include <stdexcept>
+ 
+ #ifdef NITRO_UI_STATIC_FRAMEWORK
+ extern "C" SHUnit* sh_export_nitro_framework(void);
+@@ -28,6 +31,7 @@ AndroidRuntime::AndroidRuntime() {
+       layout::installHermesBindings(*_runtime);
+       install(*_runtime, _dispatcher);
+       networking::WebSocketRuntime::install(_dispatcher);
++      installNodeApi();
+ #ifdef NITRO_UI_STATIC_FRAMEWORK
+       _runtime->evaluateSHUnit(sh_export_nitro_framework);
+ #endif
+@@ -64,6 +68,80 @@ void AndroidRuntime::setActiveNative(bool active) {
+ void AndroidRuntime::handleMemoryPressureNative() {
+   _dispatcher->runAsync([runtime = _runtime.get()] { runtime->instrumentation().collectGarbage("memory-pressure"); });
+ }
++namespace {
++
++  /** Throw the pending Node-API exception. Without one, throw an error about `what`. */
++  [[noreturn]] void throwNapiError(napi_env env, const std::string& what) {
++    const napi_extended_error_info* info = nullptr;
++    napi_get_last_error_info(env, &info);
++    throw std::runtime_error(what + ": " + (info != nullptr && info->error_message != nullptr ? info->error_message : "Node-API call failed"));
++  }
++
++  /**
++   The library an addon is in: `js-toxcore-c/build/Release/toxcore.node` is in `libjs-toxcore-c--toxcore.so`, built by
++   the app's android/node-addons.cmake. Android installs only libraries with names like that.
++   */
++  std::string addonLibrary(const std::filesystem::path& specifier) {
++    auto part = specifier.begin();
++    std::string package = part->string();
++    if (package.starts_with('@')) {
++      package = package.substr(1) + "--" + (++part)->string();
++    }
++    return "lib" + package + "--" + specifier.stem().string() + ".so";
++  }
++
++} // namespace
++
++void AndroidRuntime::installNodeApi() {
++  _napiHost.dispatcher = _dispatcher;
++  _napiHost.host.data = &_napiHost;
++  _napiHost.host.post_task = [](void* data, void* task, void (*callback)(void*)) {
++    static_cast<NodeApiHost*>(data)->dispatcher->runAsync([task, callback] { callback(task); });
++  };
++  auto* hermes = jsi::castInterface<facebook::hermes::IHermes>(_runtime.get());
++  napi_env env = hermes_napi_create_env(hermes->getVMRuntimeUnsafe(), &_napiHost.host);
++
++  // Cache the exports by specifier. A second require of the same addon returns the same object, like in Node.
++  constexpr const char* cacheName = "__nitroNodeAddons";
++  _runtime->global().setProperty(*_runtime, cacheName, jsi::Object(*_runtime));
++  auto require = jsi::Function::createFromHostFunction(
++      *_runtime, jsi::PropNameID::forAscii(*_runtime, "requireNodeAddon"), 1,
++      [env, cacheName](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* arguments, size_t count) -> jsi::Value {
++        if (count != 1 || !arguments[0].isString()) {
++          throw jsi::JSError(runtime, "requireNodeAddon(specifier) takes an addon's path in its package");
++        }
++        const std::string specifier = arguments[0].asString(runtime).utf8(runtime);
++        const std::filesystem::path relative(specifier);
++        const bool inside = std::distance(relative.begin(), relative.end()) >= 2 && relative.is_relative() &&
++                            std::none_of(relative.begin(), relative.end(), [](const auto& part) { return part == ".." || part == "."; });
++        if (!inside || relative.extension() != ".node") {
++          throw jsi::JSError(runtime, "requireNodeAddon: \"" + specifier + "\" is not a .node file's path in a package");
++        }
++        jsi::Object cache = runtime.global().getPropertyAsObject(runtime, cacheName);
++        const auto key = jsi::PropNameID::forUtf8(runtime, specifier);
++        jsi::Value cached = cache.getProperty(runtime, key);
++        if (!cached.isUndefined()) {
++          return cached;
++        }
++        const std::string library = addonLibrary(relative);
++        // The exports are a Node-API value: hand them to JSI through the cache, the one place both see.
++        napi_handle_scope scope;
++        napi_open_handle_scope(env, &scope);
++        napi_value exports;
++        napi_value global;
++        napi_value napiCache;
++        if (hermes_napi_load_module(env, library.c_str(), &exports) != napi_ok || napi_get_global(env, &global) != napi_ok ||
++            napi_get_named_property(env, global, cacheName, &napiCache) != napi_ok ||
++            napi_set_named_property(env, napiCache, specifier.c_str(), exports) != napi_ok) {
++          napi_close_handle_scope(env, scope);
++          throwNapiError(env, "Cannot load the Node-API addon " + library);
++        }
++        napi_close_handle_scope(env, scope);
++        return cache.getProperty(runtime, key);
++      });
++  _runtime->global().setProperty(*_runtime, "requireNodeAddon", require);
++}
++
+ void AndroidRuntime::registerNatives() {
+   registerHybrid({makeNativeMethod("initHybrid", AndroidRuntime::initHybrid),
+                   makeNativeMethod("evaluateFileNative", AndroidRuntime::evaluateFileNative),
+diff --git a/android/src/main/cpp/AndroidRuntime.hpp b/android/src/main/cpp/AndroidRuntime.hpp
+index 76ac8ed34f813f3c47b397edcf163f352555f091..b8745759cee17dadd5f7b6fe7177a7dfdca7e4b8 100644
+--- a/android/src/main/cpp/AndroidRuntime.hpp
++++ b/android/src/main/cpp/AndroidRuntime.hpp
+@@ -2,6 +2,7 @@
+ #include "AndroidDispatcher.hpp"
+ #include <fbjni/fbjni.h>
+ #include <hermes/hermes.h>
++#include <hermes_napi.h>
+ 
+ namespace margelo::nitro::runtime {
+ class AndroidRuntime final : public facebook::jni::HybridClass<AndroidRuntime> {
+@@ -21,6 +22,15 @@ private:
+   void handleMemoryPressureNative();
+   std::string evaluateFileNative(const std::string& path, const std::string& sourceURL);
+   std::string evaluateAssetNative(facebook::jni::alias_ref<AssetManager> assets, const std::string& name);
++  void installNodeApi();
++  /** Node-API's host callbacks, and the dispatcher they post to. */
++  struct NodeApiHost {
++    hermes_napi_host host{};
++    std::shared_ptr<AndroidDispatcher> dispatcher;
++  };
++  // The host must outlive the env, which the Hermes runtime owns and frees, so it comes first (members are destroyed in
++  // reverse order).
++  NodeApiHost _napiHost;
+   std::unique_ptr<facebook::hermes::HermesRuntime> _runtime;
+   std::shared_ptr<AndroidDispatcher> _dispatcher;
+ };
+diff --git a/android/src/main/java/com/margelo/nitroui/runtime/NitroActivity.kt b/android/src/main/java/com/margelo/nitroui/runtime/NitroActivity.kt
+index a7b16bd8b6aa9c7217cf0bab3f74abb12a127a80..3b4fcccc2a929345de95d1ed0d7d4b44a371b6d8 100644
+--- a/android/src/main/java/com/margelo/nitroui/runtime/NitroActivity.kt
++++ b/android/src/main/java/com/margelo/nitroui/runtime/NitroActivity.kt
+@@ -19,6 +19,11 @@ import com.margelo.nitro.renderer.HybridApplication
+ open class NitroActivity : AppCompatActivity() {
+   internal lateinit var session: NitroSession
+   protected open val bundleAsset = "main.js"
++  /** Share one runtime between the Activities of the process. */
++  protected open val sharesRuntime = false
++  /** Keep running JavaScript while no Activity shows it. Needs [sharesRuntime]. */
++  protected open val runsInBackground: Boolean
++    get() = false
+   private val reloadOnStart = LifecycleEventObserver { _, event ->
+     if (event == Lifecycle.Event.ON_START) reload()
+   }
+@@ -35,7 +40,7 @@ open class NitroActivity : AppCompatActivity() {
+     for (initializer in activityInitializers) initializer.onCreate(this)
+     // Library loads are serialized, so this starts after the initializers have loaded theirs.
+     RuntimeLibrary.preload()
+-    session = ViewModelProvider(this)[NitroSession::class.java]
++    session = if (sharesRuntime) processSession else ViewModelProvider(this)[NitroSession::class.java]
+     // With no bundle on the way, a Debug build shows the dev launcher or an error, and the splash screen would cover it.
+     splashScreen.setKeepOnScreenCondition {
+       val window = session.window
+@@ -88,9 +93,9 @@ open class NitroActivity : AppCompatActivity() {
+   }
+ 
+   override fun onDestroy() {
+-    session.runtime?.setActive(false)
++    if (!(sharesRuntime && runsInBackground && !isChangingConfigurations)) session.runtime?.setActive(false)
+     super.onDestroy()
+-    AndroidHost.detach(this, isChangingConfigurations)
++    AndroidHost.detach(this, isChangingConfigurations || sharesRuntime)
+   }
+ 
+   override fun onTrimMemory(level: Int) {
+@@ -99,6 +104,10 @@ open class NitroActivity : AppCompatActivity() {
+       session.runtime?.handleMemoryPressure()
+   }
+ 
++  private companion object {
++    val processSession = NitroSession()
++  }
++
+   override fun onLowMemory() {
+     super.onLowMemory()
+     session.runtime?.handleMemoryPressure()

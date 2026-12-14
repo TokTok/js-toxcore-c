@@ -1,0 +1,236 @@
+{
+  "defaults": { "author": "%device", "graph": "$bob", "time": 0 },
+  "graphs": {
+    "away": {
+      "group": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+    },
+    "bob": { "friend": ["%me", "%bob"] },
+    "club": {
+      "group": "0909090909090909090909090909090909090909090909090909090909090909"
+    },
+    "gone": {
+      "group": "0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e"
+    },
+    "lab": {
+      "group": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+    },
+    "talk": {
+      "conference": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c"
+    }
+  },
+  "home": {
+    "away": [
+      "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+    ],
+    "conferences": [
+      "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c"
+    ],
+    "friends": [
+      "0202020202020202020202020202020202020202020202020202020202020202"
+    ],
+    "gone": [
+      "0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e"
+    ],
+    "groups": [
+      "0909090909090909090909090909090909090909090909090909090909090909"
+    ]
+  },
+  "homes": [
+    {
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "label": "hi"
+        }
+      ],
+      "name": "a device's message to a friend goes to the friend",
+      "outcome": "sends"
+    },
+    {
+      "events": [
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "graph": "$club",
+          "label": "hi"
+        }
+      ],
+      "name": "a device's message to a group goes to the group",
+      "outcome": "sends"
+    },
+    {
+      "events": [
+        {
+          "bytes": "920396c420ac884dd61b03a4a56dff196f6bd739fc43dafd565b5f4a1f5be9a6ceb50ef3d4c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "graph": "$talk",
+          "label": "hi"
+        }
+      ],
+      "name": "a device's message to a conference goes to the conference",
+      "outcome": "sends"
+    },
+    {
+      "away": "waits",
+      "events": [
+        {
+          "bytes": "920396c4208ef2af9255fac39ff7117dc5bbb61f99a86807a313d6a599028e648fdf5a6fd5c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "graph": "$away",
+          "label": "hi"
+        }
+      ],
+      "name": "a device's message to a group the home is out of for now waits, and goes once the home is back",
+      "outcome": "sends"
+    },
+    {
+      "away": "waits",
+      "events": [
+        {
+          "bytes": "920396c4204d7ee457e54338159e989a42923ba8cddc13640ebc26ea7afed8acc89c42e3f8c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "graph": "$gone",
+          "label": "hi"
+        }
+      ],
+      "name": "a device's message to a group the home's Tox lost waits, and goes once the home is in it again",
+      "outcome": "sends"
+    },
+    {
+      "events": [
+        {
+          "bytes": "920396c4201cb650ce3c261471e8f370865a6d0ed2c775dbd5a0efc678f086a6e5c245354bc4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "graph": "$lab",
+          "label": "hi"
+        }
+      ],
+      "name": "a device's message to a chat the account doesn't have is dropped",
+      "outcome": "dropped"
+    },
+    {
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "label": "cat"
+        }
+      ],
+      "name": "a device's file to a friend is fetched, to send it",
+      "outcome": "fetches"
+    },
+    {
+      "events": [
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "graph": "$club",
+          "label": "cat"
+        }
+      ],
+      "name": "a device's file to a group is fetched by a home that shares group files, and refused by others",
+      "outcome": { "with_group_files": "fetches", "without": "refused" }
+    },
+    {
+      "away": { "with_group_files": "waits", "without": "refused" },
+      "events": [
+        {
+          "bytes": "920396c4208ef2af9255fac39ff7117dc5bbb61f99a86807a313d6a599028e648fdf5a6fd5c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "graph": "$away",
+          "label": "cat"
+        }
+      ],
+      "name": "a device's file to a group the home is out of for now waits for a home that shares group files, and is refused by others",
+      "outcome": { "with_group_files": "fetches", "without": "refused" }
+    },
+    {
+      "away": { "with_group_files": "waits", "without": "refused" },
+      "events": [
+        {
+          "bytes": "920396c4204d7ee457e54338159e989a42923ba8cddc13640ebc26ea7afed8acc89c42e3f8c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "graph": "$gone",
+          "label": "cat"
+        }
+      ],
+      "name": "a device's file to a group the home's Tox lost waits for a home that shares group files, and is refused by others",
+      "outcome": { "with_group_files": "fetches", "without": "refused" }
+    },
+    {
+      "events": [
+        {
+          "bytes": "920396c420ac884dd61b03a4a56dff196f6bd739fc43dafd565b5f4a1f5be9a6ceb50ef3d4c4200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "graph": "$talk",
+          "label": "cat"
+        }
+      ],
+      "name": "a device's file to a conference is refused: conferences take no files",
+      "outcome": "refused"
+    }
+  ],
+  "keys": {
+    "bob": "0202020202020202020202020202020202020202020202020202020202020202",
+    "device": "0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+    "me": "0101010101010101010101010101010101010101010101010101010101010101"
+  }
+}

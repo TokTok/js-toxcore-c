@@ -1,0 +1,17 @@
+diff --git a/android/src/main/java/com/margelo/nitro/renderer/TextMeasurement.kt b/android/src/main/java/com/margelo/nitro/renderer/TextMeasurement.kt
+index 9c19fa457adbb6ff2e27626e3dcfc452bde84bb6..3bfecc7b3d5da17cedf34b3e977a7d3de0d42076 100644
+--- a/android/src/main/java/com/margelo/nitro/renderer/TextMeasurement.kt
++++ b/android/src/main/java/com/margelo/nitro/renderer/TextMeasurement.kt
+@@ -15,8 +15,10 @@ internal fun textMeasure(label: TextView): LayoutNode.Measure =
+     val bottom = label.paddingBottom
+     label.setPadding(0, 0, 0, 0)
+     label.measure(widthSpec, heightSpec)
+-    val measuredWidth = label.measuredWidth / density
+-    val measuredHeight = label.measuredHeight / density
++    // Layout rounds each edge to the pixel grid. The frame can then be a pixel
++    // narrower than the text, which wraps it. Round up to whole points to leave room.
++    val measuredWidth = kotlin.math.ceil(label.measuredWidth / density)
++    val measuredHeight = kotlin.math.ceil(label.measuredHeight / density)
+     label.setPadding(left, top, right, bottom)
+     LayoutNode.measuredSize(measuredWidth, measuredHeight)
+   }

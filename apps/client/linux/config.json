@@ -1,0 +1,7 @@
+{
+  "name": "js-tox",
+  "displayName": "JS Tox",
+  "appId": "chat.tox.jstox",
+  "version": "0.1.0",
+  "nodeAddons": ["js-toxcore-c/build/Release/toxcore.node"]
+}

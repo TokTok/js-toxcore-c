@@ -1,4 +1,3 @@
-/doc
+/build
+/dist
 /node_modules
-/.nyc_output
-/coverage.lcov

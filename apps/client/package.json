@@ -1,0 +1,36 @@
+{
+  "dependencies": {
+    "js-toxcore-c": "link:../..",
+    "nitro-mmkv": "0.6.1",
+    "nitro-ui-core": "0.6.1",
+    "nitro-ui-navigation": "0.6.1",
+    "nitro-ui-renderer": "0.6.1",
+    "nitro-ui-runtime": "0.6.1",
+    "react": "19.3.0",
+    "app-background": "workspace:*",
+    "app-device": "workspace:*",
+    "app-media": "workspace:*"
+  },
+  "workspaces": [
+    "Modules/*"
+  ],
+  "name": "js-tox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "nitro-ui prepare",
+    "check": "tsc --noEmit && tsc --noEmit -p test",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.0",
+    "nitro-ui-cli": "0.6.1",
+    "typescript": "^7.0.2"
+  },
+  "patchedDependencies": {
+    "nitro-ui-runtime@0.6.1": "patches/nitro-ui-runtime@0.6.1.patch",
+    "nitro-hermes@0.6.1": "patches/nitro-hermes@0.6.1.patch",
+    "nitro-ui-renderer@0.6.1": "patches/nitro-ui-renderer@0.6.1.patch"
+  }
+}

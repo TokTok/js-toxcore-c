@@ -1,0 +1,12 @@
+diff --git a/hermes/external/CMakeLists.txt b/hermes/external/CMakeLists.txt
+index e358126e4bc71bd35deba8099688d31b9dcc6ba8..a251e2dfef9091aab1d3f73d32bcfc73f490177f 100644
+--- a/hermes/external/CMakeLists.txt
++++ b/hermes/external/CMakeLists.txt
+@@ -1,5 +1,6 @@
+ add_subdirectory(dtoa)
+-if(HERMES_ENABLE_NAPI)
++# The Node-API test suites aren't in this package: build them only with Hermes' own tests.
++if(HERMES_ENABLE_NAPI AND HERMES_ENABLE_TEST_SUITE)
+   add_subdirectory(node-api-cts/implementors/hermes)
+   add_subdirectory(node-api-tests/hermes)
+ 

@@ -1,59 +1,66 @@
 {
   "name": "js-toxcore-c",
-  "version": "0.2.18",
-  "description": "Node bindings for libtoxcore",
+  "version": "0.3.0",
+  "description": "Node.js bindings for toxcore",
   "keywords": [
-    "im",
-    "chat",
-    "libtoxcore",
-    "node-toxcore",
-    "skype",
     "tox",
-    "toxcore"
+    "toxcore",
+    "chat",
+    "p2p"
   ],
-  "license": "GPL-3.0",
-  "author": {
-    "name": "saneki",
-    "email": "s@neki.me"
-  },
-  "main": "./lib/main.js",
-  "files": [
-    "lib",
-    "typings"
-  ],
-  "directories": {
-    "lib": "./lib"
-  },
+  "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/TokTok/js-toxcore-c"
+    "url": "git+https://github.com/TokTok/js-toxcore-c.git"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./encryptsave": {
+      "types": "./dist/encryptsave.d.ts",
+      "default": "./dist/encryptsave.js"
+    },
+    "./toxav": {
+      "types": "./dist/toxav.d.ts",
+      "default": "./dist/toxav.js"
+    },
+    "./sync": {
+      "types": "./dist/sync.d.ts",
+      "default": "./dist/sync.js"
+    }
+  },
+  "imports": {
+    "#addon": {
+      "source": {
+        "node": "./src/addon-node.ts",
+        "default": "./src/addon-host.ts"
+      },
+      "node": "./dist/addon-node.js",
+      "default": "./dist/addon-host.js"
+    }
+  },
+  "files": [
+    "binding.gyp",
+    "dist",
+    "native"
+  ],
+  "engines": {
+    "node": ">=22.18"
   },
   "scripts": {
-    "doc": "grunt jsdoc",
-    "test": "nyc mocha",
-    "coverage": "nyc report --reporter=text-lcov > coverage.lcov",
-    "report-coverage": "nyc report --reporter=text-lcov > coverage.lcov && codecov",
-    "format": "prettier --write \"**/*.js\" \"**/*.ts\" \"**/*.json\""
+    "install": "node-gyp rebuild",
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "test": "node --conditions=source --test test/*.test.ts test/sync/*.test.ts"
   },
   "dependencies": {
-    "ffi-napi": "^4.0.3",
-    "ref-array-napi": "^1.2.0",
-    "ref-napi": "^1.4.3",
-    "ref-struct-napi": "^1.1.0",
-    "underscore": "^1.12.1"
+    "@noble/hashes": "^2.4.0"
   },
   "devDependencies": {
-    "async": "^3.2.0",
-    "codecov": "^3.6.5",
-    "grunt": "^1.1.0",
-    "grunt-jsdoc": "^2.4.1",
-    "grunt-shell": "^4.0.0",
-    "ink-docstrap": "^1.3.2",
-    "jsdoc": "^4.0.2",
-    "mktemp": "^1.0.0",
-    "mocha": "^11.1.0",
-    "nyc": "^15.0.1",
-    "prettier": "^3.2.5",
-    "should": "^13.2.3"
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
   }
 }
