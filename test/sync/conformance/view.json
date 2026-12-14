@@ -1,0 +1,440 @@
+{
+  "defaults": { "author": "%me", "graph": "$bob", "time": 0 },
+  "graphs": {
+    "bob": { "friend": ["%me", "%bob"] },
+    "club": {
+      "group": "0909090909090909090909090909090909090909090909090909090909090909"
+    }
+  },
+  "keys": {
+    "bob": "0202020202020202020202020202020202020202020202020202020202020202",
+    "me": "0101010101010101010101010101010101010101010101010101010101010101"
+  },
+  "views": [
+    {
+      "chat": {
+        "friend": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200101010101010101010101010101010101010101010101010101010101010101900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "label": "hi"
+        }
+      ],
+      "name": "ours waits until the home sends it",
+      "view": [
+        { "kind": "text", "mine": true, "state": "pending", "text": "hi" }
+      ]
+    },
+    {
+      "chat": {
+        "friend": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200101010101010101010101010101010101010101010101010101010101010101900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "label": "hi"
+        },
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c420010101010101010101010101010101010101010101010101010101010101010191c4206dad3404799d7244496f7d2e9defd9f0e6949d1b4ac4adf9533d471760a59f5c01019202c4206dad3404799d7244496f7d2e9defd9f0e6949d1b4ac4adf9533d471760a59f5c",
+          "content": { "sent": { "intent": "@hi" } },
+          "label": "sent",
+          "parents": ["@hi"],
+          "time": 1
+        }
+      ],
+      "name": "ours is sent when the home sends it",
+      "view": [{ "kind": "text", "mine": true, "state": "sent", "text": "hi" }]
+    },
+    {
+      "chat": {
+        "friend": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200101010101010101010101010101010101010101010101010101010101010101900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "label": "hi"
+        },
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c420010101010101010101010101010101010101010101010101010101010101010191c4206dad3404799d7244496f7d2e9defd9f0e6949d1b4ac4adf9533d471760a59f5c01019202c4206dad3404799d7244496f7d2e9defd9f0e6949d1b4ac4adf9533d471760a59f5c",
+          "content": { "sent": { "intent": "@hi" } },
+          "label": "sent",
+          "parents": ["@hi"],
+          "time": 1
+        },
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c420010101010101010101010101010101010101010101010101010101010101010191c4209b9387a1f3550ae79433fbae6b7546ad359e8d5338f5435901b4f6e29619c35002029203c4206dad3404799d7244496f7d2e9defd9f0e6949d1b4ac4adf9533d471760a59f5c",
+          "content": { "delivered": { "intent": "@hi" } },
+          "label": "delivered",
+          "parents": ["@sent"],
+          "time": 2
+        }
+      ],
+      "name": "ours is delivered when the friend has it",
+      "view": [
+        { "kind": "text", "mine": true, "state": "delivered", "text": "hi" }
+      ]
+    },
+    {
+      "chat": {
+        "friend": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c420010101010101010101010101010101010101010101010101010101010101010190000092009490a3426f62c402686900",
+          "content": {
+            "received": {
+              "from": null,
+              "kind": "normal",
+              "message": "6869",
+              "sender": "Bob"
+            }
+          },
+          "label": "hi"
+        }
+      ],
+      "name": "theirs is received",
+      "view": [
+        { "kind": "text", "mine": false, "state": "received", "text": "hi" }
+      ]
+    },
+    {
+      "chat": {
+        "friend": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200101010101010101010101010101010101010101010101010101010101010101900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "label": "hi"
+        },
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c420010101010101010101010101010101010101010101010101010101010101010191c4206dad3404799d7244496f7d2e9defd9f0e6949d1b4ac4adf9533d471760a59f5c0101921292c4206dad3404799d7244496f7d2e9defd9f0e6949d1b4ac4adf9533d471760a59f5cbf54686520686f6d652069736e277420696e20746861742063686174206e6f77",
+          "content": {
+            "refused": {
+              "event": "@hi",
+              "reason": "The home isn't in that chat now"
+            }
+          },
+          "label": "refused",
+          "parents": ["@hi"],
+          "time": 1
+        }
+      ],
+      "name": "ours that the home refused fails, with its reason",
+      "view": [
+        {
+          "kind": "text",
+          "mine": true,
+          "reason": "The home isn't in that chat now",
+          "state": "failed",
+          "text": "hi"
+        }
+      ]
+    },
+    {
+      "chat": {
+        "friend": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200101010101010101010101010101010101010101010101010101010101010101900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "label": "cat"
+        }
+      ],
+      "name": "our file waits until the home sends it",
+      "view": [
+        { "kind": "file", "mine": true, "state": "pending", "text": "cat.png" }
+      ]
+    },
+    {
+      "chat": {
+        "friend": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200101010101010101010101010101010101010101010101010101010101010101900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "label": "cat"
+        },
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c420010101010101010101010101010101010101010101010101010101010101010191c420c28d83c416d1e65897d9bd9b06b31b1d6ab1617fdbdd405698daa1ef65f52aec0101921292c420c28d83c416d1e65897d9bd9b06b31b1d6ab1617fdbdd405698daa1ef65f52aecbd54686520686f6d652063616e27742073656e642066696c6573206e6f77",
+          "content": {
+            "refused": {
+              "event": "@cat",
+              "reason": "The home can't send files now"
+            }
+          },
+          "label": "refused",
+          "parents": ["@cat"],
+          "time": 1
+        }
+      ],
+      "name": "our file that the home refused fails, with its reason",
+      "view": [
+        {
+          "kind": "file",
+          "mine": true,
+          "reason": "The home can't send files now",
+          "state": "failed",
+          "text": "cat.png"
+        }
+      ]
+    },
+    {
+      "chat": {
+        "group": "0909090909090909090909090909090909090909090909090909090909090909"
+      },
+      "events": [
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c4200101010101010101010101010101010101010101010101010101010101010101900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "graph": "$club",
+          "label": "hi"
+        },
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c420010101010101010101010101010101010101010101010101010101010101010191c42013d3880825cb7eb8e63365f8c472508557b0740c3d1a4a82fcfc876e982df75901019202c42013d3880825cb7eb8e63365f8c472508557b0740c3d1a4a82fcfc876e982df759",
+          "content": { "sent": { "intent": "@hi" } },
+          "graph": "$club",
+          "label": "sent",
+          "parents": ["@hi"],
+          "time": 1
+        }
+      ],
+      "name": "ours in a group is sent when the home sends it",
+      "view": [{ "kind": "text", "mine": true, "state": "sent", "text": "hi" }]
+    },
+    {
+      "chat": {
+        "group": "0909090909090909090909090909090909090909090909090909090909090909"
+      },
+      "events": [
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c4200101010101010101010101010101010101010101010101010101010101010101900000920193a24d65c402686900",
+          "content": {
+            "send": { "kind": "normal", "message": "6869", "sender": "Me" }
+          },
+          "graph": "$club",
+          "label": "hi"
+        },
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c420010101010101010101010101010101010101010101010101010101010101010191c42013d3880825cb7eb8e63365f8c472508557b0740c3d1a4a82fcfc876e982df7590101921292c42013d3880825cb7eb8e63365f8c472508557b0740c3d1a4a82fcfc876e982df759bf54686520686f6d652069736e277420696e20746861742063686174206e6f77",
+          "content": {
+            "refused": {
+              "event": "@hi",
+              "reason": "The home isn't in that chat now"
+            }
+          },
+          "graph": "$club",
+          "label": "refused",
+          "parents": ["@hi"],
+          "time": 1
+        }
+      ],
+      "name": "ours in a group that the home refused fails, with its reason",
+      "view": [
+        {
+          "kind": "text",
+          "mine": true,
+          "reason": "The home isn't in that chat now",
+          "state": "failed",
+          "text": "hi"
+        }
+      ]
+    },
+    {
+      "chat": {
+        "group": "0909090909090909090909090909090909090909090909090909090909090909"
+      },
+      "events": [
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c4200101010101010101010101010101010101010101010101010101010101010101900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "graph": "$club",
+          "label": "cat"
+        },
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c420010101010101010101010101010101010101010101010101010101010101010191c420c089384c52381b596bce577d40abef20b5a6f9cfea01cf55ad96d62d938630380101921292c420c089384c52381b596bce577d40abef20b5a6f9cfea01cf55ad96d62d93863038d9285468697320686f6d652063616e27742073656e642066696c657320746f2067726f75707320796574",
+          "content": {
+            "refused": {
+              "event": "@cat",
+              "reason": "This home can't send files to groups yet"
+            }
+          },
+          "graph": "$club",
+          "label": "refused",
+          "parents": ["@cat"],
+          "time": 1
+        }
+      ],
+      "name": "our file in a group that the home refused fails, with its reason",
+      "view": [
+        {
+          "kind": "file",
+          "mine": true,
+          "reason": "This home can't send files to groups yet",
+          "state": "failed",
+          "text": "cat.png"
+        }
+      ]
+    },
+    {
+      "chat": {
+        "friend": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200101010101010101010101010101010101010101010101010101010101010101900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "label": "cat"
+        }
+      ],
+      "held": [
+        "0707070707070707070707070707070707070707070707070707070707070707"
+      ],
+      "name": "our file stays pending on the device that holds it, until the home sends it",
+      "view": [
+        { "kind": "file", "mine": true, "state": "pending", "text": "cat.png" }
+      ]
+    },
+    {
+      "chat": {
+        "friend": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "events": [
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c4200101010101010101010101010101010101010101010101010101010101010101900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "label": "cat"
+        },
+        {
+          "bytes": "920396c42073119215f9ead5897516ded9094c34ba48e456c34d4f3401ec89da7e852e4606c420010101010101010101010101010101010101010101010101010101010101010191c420c28d83c416d1e65897d9bd9b06b31b1d6ab1617fdbdd405698daa1ef65f52aec0101920693c420c28d83c416d1e65897d9bd9b06b31b1d6ab1617fdbdd405698daa1ef65f52aecc391c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file_ended": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file": "@cat",
+              "ok": true
+            }
+          },
+          "label": "ended",
+          "parents": ["@cat"],
+          "time": 1
+        }
+      ],
+      "held": [
+        "0707070707070707070707070707070707070707070707070707070707070707"
+      ],
+      "name": "our file is delivered once the home sent all of it",
+      "view": [
+        {
+          "kind": "file",
+          "mine": true,
+          "state": "delivered",
+          "text": "cat.png"
+        }
+      ]
+    },
+    {
+      "chat": {
+        "group": "0909090909090909090909090909090909090909090909090909090909090909"
+      },
+      "events": [
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c4200101010101010101010101010101010101010101010101010101010101010101900000920596a24d6590a76361742e706e6703c291c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file_id": null,
+              "incoming": false,
+              "name": "cat.png",
+              "sender": "Me",
+              "size": 3
+            }
+          },
+          "graph": "$club",
+          "label": "cat"
+        },
+        {
+          "bytes": "920396c4202afb755e9f21ee551f5e0b306d2e44c3026fb9ad98da060b507f75b6d3af3e43c420010101010101010101010101010101010101010101010101010101010101010191c420c089384c52381b596bce577d40abef20b5a6f9cfea01cf55ad96d62d938630380101920693c420c089384c52381b596bce577d40abef20b5a6f9cfea01cf55ad96d62d93863038c391c4200707070707070707070707070707070707070707070707070707070707070707",
+          "content": {
+            "file_ended": {
+              "blob": "0707070707070707070707070707070707070707070707070707070707070707",
+              "file": "@cat",
+              "ok": true
+            }
+          },
+          "graph": "$club",
+          "label": "ended",
+          "parents": ["@cat"],
+          "time": 1
+        }
+      ],
+      "held": [
+        "0707070707070707070707070707070707070707070707070707070707070707"
+      ],
+      "name": "our file in a group is sent once the home shared all of it",
+      "view": [
+        { "kind": "file", "mine": true, "state": "sent", "text": "cat.png" }
+      ]
+    }
+  ]
+}
