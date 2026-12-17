@@ -1,7 +1,7 @@
 # js-toxcore-c
 
 Node.js bindings for [toxcore](https://github.com/TokTok/c-toxcore), written
-in TypeScript.
+in TypeScript. Works on Android as well.
 
 ```ts
 import { Tox } from "js-toxcore-c";
