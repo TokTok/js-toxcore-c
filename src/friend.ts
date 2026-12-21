@@ -141,12 +141,12 @@ export class Friend {
    * @throws {FileGetError}
    */
   file(number: number): File {
-    this.#check(FileGetError, "tox_file_get_serial");
+    this.#check(FileGetError, "tox_file_get_file_id");
     return new File(
       this.#tox,
       this,
       number,
-      addon.tox_file_get_serial(this.#tox, this.number, number)
+      addon.tox_file_get_file_id(this.#tox, this.number, number)
     );
   }
 

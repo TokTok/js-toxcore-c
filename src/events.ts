@@ -313,9 +313,10 @@ interface NativeFriend {
   friend_public_key: Uint8Array;
 }
 
+// TODO(iphydf): Use the file serial once toxcore has one.
 interface NativeFile extends NativeFriend {
   file_number: number;
-  file_serial: bigint;
+  file_id: Uint8Array;
 }
 
 interface NativeConference {
@@ -420,7 +421,7 @@ export type NativeEvent =
  */
 export function toxEvent(tox: ToxHandle, e: NativeEvent): ToxEvent | undefined {
   const friend = (f: NativeFriend) => new Friend(tox, f.friend_number, f.friend_public_key);
-  const file = (f: NativeFile) => new File(tox, friend(f), f.file_number, f.file_serial);
+  const file = (f: NativeFile) => new File(tox, friend(f), f.file_number, f.file_id);
   const conference = (c: NativeConference) =>
     new Conference(tox, c.conference_number, c.conference_id);
   const conferencePeer = (p: NativeConferencePeer) =>

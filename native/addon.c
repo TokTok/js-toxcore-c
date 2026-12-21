@@ -18,6 +18,12 @@ typedef struct Addon {
 static const uint8_t no_bytes[1];
 static const int16_t no_samples[1];
 
+/* The buffer for empty results. Node gives empty arrays NULL, and toxcore's
+ * getters reject NULL even for 0 bytes.
+ *
+ * TODO(iphydf): Remove once toxcore's getters take NULL for 0 bytes. */
+static uint8_t no_room[1];
+
 /* The type tag of Instance externals. Other values don't have it. */
 static const napi_type_tag instance_tag = {0x7a8b1c2d3e4f5061ULL, 0x92a3b4c5d6e7f809ULL};
 
@@ -402,7 +408,7 @@ napi_value new_bytes(napi_env env, size_t size, uint8_t **data)
     napi_value array;
     CALL(env, napi_create_arraybuffer(env, size, &bytes, &buffer));
     CALL(env, napi_create_typedarray(env, napi_uint8_array, size, buffer, 0, &array));
-    *data = (uint8_t *)bytes;
+    *data = size > 0 ? (uint8_t *)bytes : no_room;
     return array;
 }
 
@@ -491,6 +497,7 @@ static void finalize_instance(napi_env env, void *data, void *hint)
         release_log(instance->log);
     }
 
+    free_keys(instance);
     free(instance);
 }
 
@@ -539,6 +546,10 @@ napi_value kill_tox(napi_env env, napi_value handle)
     if (instance != NULL && instance->log != NULL) {
         release_log(instance->log);
         instance->log = NULL;
+    }
+
+    if (instance != NULL) {
+        free_keys(instance);
     }
 
     return NULL;

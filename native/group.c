@@ -123,7 +123,7 @@ static napi_value js_tox_group_disconnect(napi_env env, napi_callback_info info)
 static napi_value js_tox_group_leave(napi_env env, napi_callback_info info)
 {
     Call c = call_start(env, info, 3);
-    Tox *tox = arg_tox(&c);
+    Instance *instance = arg_live_instance(&c);
     const Tox_Group_Number group_number = arg_u32(&c, "group_number");
     size_t length;
     const uint8_t *part_message = arg_bytes(&c, "part_message", &length);
@@ -133,9 +133,11 @@ static napi_value js_tox_group_leave(napi_env env, napi_callback_info info)
     }
 
     Tox_Err_Group_Leave err;
-    tox_group_leave(tox, group_number, part_message, length, &err);
+    tox_group_leave(instance->tox, group_number, part_message, length, &err);
     CHECK_ERROR(env, err, Tox_Err_Group_Leave, TOX_ERR_GROUP_LEAVE_, tox_err_group_leave_to_string,
         "tox_group_leave");
+    /* TODO(iphydf): Remove with `Keys`. */
+    forget_group_keys(instance, group_number);
     return NULL;
 }
 

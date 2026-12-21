@@ -7,6 +7,8 @@
 
 #include "addon.h"
 
+/* TODO(iphydf): Toxcore renames `TOX_PASS_*_LENGTH` to `TOX_PASS_*_SIZE`. */
+
 /* A pass key as JavaScript holds it. The pointer is NULL once it's disposed. */
 typedef struct Pass_Key_Instance {
     Tox_Pass_Key *key;
@@ -106,7 +108,8 @@ static napi_value js_tox_pass_encrypt(napi_env env, napi_callback_info info)
         return NULL;
     }
 
-    napi_value result = new_bytes(env, plaintext_len + TOX_PASS_ENCRYPTION_EXTRA_SIZE, &ciphertext);
+    napi_value result
+        = new_bytes(env, plaintext_len + TOX_PASS_ENCRYPTION_EXTRA_LENGTH, &ciphertext);
 
     if (result == NULL) {
         return NULL;
@@ -132,11 +135,12 @@ static napi_value js_tox_pass_decrypt(napi_env env, napi_callback_info info)
         return NULL;
     }
 
-    if (ciphertext_len < TOX_PASS_ENCRYPTION_EXTRA_SIZE) {
+    if (ciphertext_len < TOX_PASS_ENCRYPTION_EXTRA_LENGTH) {
         return throw_tox_error(env, "Tox_Err_Decryption", "tox_pass_decrypt", "INVALID_LENGTH");
     }
 
-    napi_value result = new_bytes(env, ciphertext_len - TOX_PASS_ENCRYPTION_EXTRA_SIZE, &plaintext);
+    napi_value result
+        = new_bytes(env, ciphertext_len - TOX_PASS_ENCRYPTION_EXTRA_LENGTH, &plaintext);
 
     if (result == NULL) {
         return NULL;
@@ -171,7 +175,7 @@ static napi_value js_tox_pass_key_derive_with_salt(napi_env env, napi_callback_i
     Call c = call_start(env, info, 2);
     size_t passphrase_len;
     const uint8_t *passphrase = arg_bytes(&c, "passphrase", &passphrase_len);
-    const uint8_t *salt = arg_fixed(&c, "salt", TOX_PASS_SALT_SIZE);
+    const uint8_t *salt = arg_fixed(&c, "salt", TOX_PASS_SALT_LENGTH);
 
     if (!c.ok) {
         return NULL;
@@ -209,7 +213,8 @@ static napi_value js_tox_pass_key_encrypt(napi_env env, napi_callback_info info)
         return NULL;
     }
 
-    napi_value result = new_bytes(env, plaintext_len + TOX_PASS_ENCRYPTION_EXTRA_SIZE, &ciphertext);
+    napi_value result
+        = new_bytes(env, plaintext_len + TOX_PASS_ENCRYPTION_EXTRA_LENGTH, &ciphertext);
 
     if (result == NULL) {
         return NULL;
@@ -234,11 +239,12 @@ static napi_value js_tox_pass_key_decrypt(napi_env env, napi_callback_info info)
         return NULL;
     }
 
-    if (ciphertext_len < TOX_PASS_ENCRYPTION_EXTRA_SIZE) {
+    if (ciphertext_len < TOX_PASS_ENCRYPTION_EXTRA_LENGTH) {
         return throw_tox_error(env, "Tox_Err_Decryption", "tox_pass_key_decrypt", "INVALID_LENGTH");
     }
 
-    napi_value result = new_bytes(env, ciphertext_len - TOX_PASS_ENCRYPTION_EXTRA_SIZE, &plaintext);
+    napi_value result
+        = new_bytes(env, ciphertext_len - TOX_PASS_ENCRYPTION_EXTRA_LENGTH, &plaintext);
 
     if (result == NULL) {
         return NULL;
@@ -263,7 +269,7 @@ static napi_value js_tox_get_salt(napi_env env, napi_callback_info info)
     }
 
     /* tox_get_salt needs a whole header, but takes no length. */
-    if (length < TOX_PASS_ENCRYPTION_EXTRA_SIZE) {
+    if (length < TOX_PASS_ENCRYPTION_EXTRA_LENGTH) {
         return throw_tox_error(env, "Tox_Err_Get_Salt", "tox_get_salt", "BAD_FORMAT");
     }
 
@@ -284,7 +290,8 @@ static napi_value js_tox_is_data_encrypted(napi_env env, napi_callback_info info
         return NULL;
     }
 
-    return make_bool(env, length >= TOX_PASS_ENCRYPTION_EXTRA_SIZE && tox_is_data_encrypted(data));
+    return make_bool(
+        env, length >= TOX_PASS_ENCRYPTION_EXTRA_LENGTH && tox_is_data_encrypted(data));
 }
 
 bool define_encryptsave(napi_env env, napi_value exports)
