@@ -29,13 +29,19 @@ typedef struct Av Av;
 /* Defined in tox.c. */
 typedef struct Log Log;
 
+/* Defined in events.c. */
+typedef struct Keys Keys;
+
 /* A Tox instance as JavaScript holds it. `tox` is NULL once it's disposed, and
  * `av` is NULL unless it has a live ToxAV. `log` passes log messages to the
- * log callback, if there is one. */
+ * log callback, if there is one. `keys` are the keys of group peers, files and
+ * conference peers that the events need after toxcore has let them go. */
 typedef struct Instance {
     Tox *tox;
     Av *av;
     Log *log;
+    /* TODO(iphydf): Remove once toxcore's events have the keys. */
+    Keys *keys;
 } Instance;
 
 /* Get the Instance of a live Tox. Throws ERR_USE_AFTER_CLOSE for a disposed
@@ -104,6 +110,18 @@ napi_value kill_tox(napi_env env, napi_value handle);
 void kill_av(Av *av);
 /* Stop passing log messages to the log callback, once the Tox is killed. */
 void release_log(Log *log);
+
+/* TODO(iphydf): Remove these with `Keys`. */
+
+/* Remember the id of a file we send. Events after the end of the transfer
+ * need it. Returns false if there's no memory. */
+bool keep_file_id(
+    Instance *instance, Tox_Friend_Number friend_number, Tox_File_Number file, const uint8_t *id);
+/* Forget the peers of a group or conference we left. Toxcore reuses the
+ * number. */
+void forget_group_keys(Instance *instance, Tox_Group_Number group);
+void forget_conference_keys(Instance *instance, Tox_Conference_Number conference);
+void free_keys(Instance *instance);
 
 /* Throw the TypeScript class of a C error enum unless `err` is its OK value.
  * `prefix` is the enum's member prefix: TOX_ERR_FRIEND_ADD_. */

@@ -1,6 +1,5 @@
 import { addon as nativeAddon } from "#addon";
 
-
 import * as errors from "./errors.ts";
 import * as toxavErrors from "./toxav-errors.ts";
 import type { ConferenceType } from "./conference.ts";
@@ -87,7 +86,6 @@ interface Addon {
   ): void;
   tox_file_seek(tox: ToxHandle, friendNumber: number, fileNumber: number, position: bigint): void;
   tox_file_get_file_id(tox: ToxHandle, friendNumber: number, fileNumber: number): Uint8Array;
-  tox_file_get_serial(tox: ToxHandle, friendNumber: number, fileNumber: number): bigint;
   tox_file_by_id(tox: ToxHandle, friendNumber: number, fileId: Uint8Array): number;
   tox_file_send_chunk(
     tox: ToxHandle,

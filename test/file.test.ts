@@ -37,6 +37,9 @@ test("a file arrives in chunks", async () => {
   assert.deepEqual(Buffer.concat(chunks), Buffer.from(content));
 });
 
+// TODO(iphydf): Test that a file sent again with the same id is another file,
+// once toxcore has file serials.
+
 test("a cancelled file's event still names the file", async () => {
   using alice = new Tox(options);
   using bob = new Tox(options);
@@ -53,40 +56,10 @@ test("a cancelled file's event still names the file", async () => {
     }
   });
   assert.ok(cancelled);
-  assert.equal(cancelled.serial, sent.serial);
+  assert.deepEqual(cancelled.id, sent.id);
   assert.equal(cancelled.exists, false);
   assert.throws(
     () => cancelled?.control("RESUME"),
     (err) => err instanceof FileControlError && err.code === "NOT_FOUND"
   );
-});
-
-test("a file sent again with the same id is another file", async () => {
-  using alice = new Tox(options);
-  using bob = new Tox(options);
-  const [bobOfAlice] = await befriend(alice, bob);
-
-  // Avatars use the hash as the file id.
-  const hash = new Uint8Array(32).fill(7);
-  bobOfAlice.fileSend(FileKind.AVATAR, 1000n, "avatar.png", hash);
-  let first: File | undefined;
-  await run([alice, bob], (tox, event) => {
-    if (tox === bob && event.type === "FILE_RECV" && first === undefined) {
-      first = event.file;
-      event.file.control("CANCEL");
-    } else if (tox === alice && event.type === "FILE_RECV_CONTROL") {
-      bobOfAlice.fileSend(FileKind.AVATAR, 1000n, "avatar.png", hash);
-    } else if (tox === bob && event.type === "FILE_RECV") {
-      assert.ok(first);
-      assert.equal(event.file.number, first.number);
-      assert.deepEqual(event.file.id, hash);
-      assert.equal(first.exists, false);
-      assert.throws(
-        () => first?.control("RESUME"),
-        (err) => err instanceof FileControlError && err.code === "NOT_FOUND"
-      );
-      assert.notEqual(event.file.serial, first.serial);
-      return true;
-    }
-  });
 });

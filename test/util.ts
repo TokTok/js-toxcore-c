@@ -25,17 +25,26 @@ export async function run(
 
 /**
  * Make two Toxes friends and wait until both are connected. Returns the
- * handles: Bob as a friend of Alice, then Alice as a friend of Bob.
+ * handles: Bob as a friend of Alice, then Alice as a friend of Bob. The
+ * `others` keep running meanwhile, so their connections stay up.
  */
-export async function befriend(alice: Tox, bob: Tox): Promise<[Friend, Friend]> {
+export async function befriend(
+  alice: Tox,
+  bob: Tox,
+  others: Tox[] = []
+): Promise<[Friend, Friend]> {
   bob.bootstrap("127.0.0.1", alice.udpPort, alice.dhtId);
   const friends: [Friend, Friend] = [
     alice.friendAddNorequest(bob.publicKey),
     bob.friendAddNorequest(alice.publicKey),
   ];
   const connected = new Set<Tox>();
-  await run([alice, bob], (tox, event) => {
-    if (event.type === "FRIEND_CONNECTION_STATUS" && event.connectionStatus !== "NONE") {
+  await run([alice, bob, ...others], (tox, event) => {
+    if (
+      (tox === alice || tox === bob) &&
+      event.type === "FRIEND_CONNECTION_STATUS" &&
+      event.connectionStatus !== "NONE"
+    ) {
       connected.add(tox);
     }
     return connected.size === 2;

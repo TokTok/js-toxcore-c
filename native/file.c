@@ -4,6 +4,8 @@
 
 #include "addon.h"
 
+/* TODO(iphydf): Toxcore renames `TOX_FILE_ID_LENGTH` to `TOX_FILE_ID_SIZE`. */
+
 static Tox_File_Control arg_file_control(Call *c)
 {
     static const Tox_File_Control controls[]
@@ -16,11 +18,11 @@ static Tox_File_Control arg_file_control(Call *c)
 static napi_value js_tox_file_send(napi_env env, napi_callback_info info)
 {
     Call c = call_start(env, info, 6);
-    Tox *tox = arg_tox(&c);
+    Instance *instance = arg_live_instance(&c);
     const Tox_Friend_Number friend_number = arg_u32(&c, "friend_number");
     const uint32_t kind = arg_u32(&c, "kind");
     const uint64_t file_size = arg_u64(&c, "file_size");
-    const uint8_t *file_id = arg_optional_fixed(&c, "file_id", TOX_FILE_ID_SIZE);
+    const uint8_t *file_id = arg_optional_fixed(&c, "file_id", TOX_FILE_ID_LENGTH);
     size_t filename_length;
     const uint8_t *filename = arg_bytes(&c, "filename", &filename_length);
 
@@ -30,9 +32,20 @@ static napi_value js_tox_file_send(napi_env env, napi_callback_info info)
 
     Tox_Err_File_Send err;
     const Tox_File_Number file_number = tox_file_send(
-        tox, friend_number, kind, file_size, file_id, filename, filename_length, &err);
+        instance->tox, friend_number, kind, file_size, file_id, filename, filename_length, &err);
     CHECK_ERROR(env, err, Tox_Err_File_Send, TOX_ERR_FILE_SEND_, tox_err_file_send_to_string,
         "tox_file_send");
+    /* Later events of the transfer carry the file id.
+     *
+     * TODO(iphydf): Remove once toxcore's file events have serials. */
+    uint8_t id[TOX_FILE_ID_LENGTH];
+
+    if (tox_file_get_file_id(instance->tox, friend_number, file_number, id, NULL)
+        && !keep_file_id(instance, friend_number, file_number, id)) {
+        napi_throw_error(env, "ERR_MEMORY_ALLOCATION_FAILED", "out of memory");
+        return NULL;
+    }
+
     return make_u32(env, file_number);
 }
 
@@ -93,30 +106,12 @@ static napi_value js_tox_file_get_file_id(napi_env env, napi_callback_info info)
     return make_bytes(env, file_id, sizeof(file_id));
 }
 
-static napi_value js_tox_file_get_serial(napi_env env, napi_callback_info info)
-{
-    Call c = call_start(env, info, 3);
-    Tox *tox = arg_tox(&c);
-    const Tox_Friend_Number friend_number = arg_u32(&c, "friend_number");
-    const Tox_File_Number file_number = arg_u32(&c, "file_number");
-
-    if (!c.ok) {
-        return NULL;
-    }
-
-    Tox_Err_File_Get err;
-    const Tox_File_Serial serial = tox_file_get_serial(tox, friend_number, file_number, &err);
-    CHECK_ERROR(env, err, Tox_Err_File_Get, TOX_ERR_FILE_GET_, tox_err_file_get_to_string,
-        "tox_file_get_serial");
-    return make_u64(env, serial);
-}
-
 static napi_value js_tox_file_by_id(napi_env env, napi_callback_info info)
 {
     Call c = call_start(env, info, 3);
     Tox *tox = arg_tox(&c);
     const Tox_Friend_Number friend_number = arg_u32(&c, "friend_number");
-    const uint8_t *file_id = arg_fixed(&c, "file_id", TOX_FILE_ID_SIZE);
+    const uint8_t *file_id = arg_fixed(&c, "file_id", TOX_FILE_ID_LENGTH);
 
     if (!c.ok) {
         return NULL;
@@ -163,11 +158,10 @@ bool define_file(napi_env env, napi_value exports)
         FUNCTION(tox_file_control),
         FUNCTION(tox_file_seek),
         FUNCTION(tox_file_get_file_id),
-        FUNCTION(tox_file_get_serial),
         FUNCTION(tox_file_by_id),
         FUNCTION(tox_file_send_chunk),
     };
-    return set_property(
-               env, exports, "file_kinds", make_constants(env, kinds, sizeof(kinds) / sizeof(kinds[0])))
+    return set_property(env, exports, "file_kinds",
+               make_constants(env, kinds, sizeof(kinds) / sizeof(kinds[0])))
         && define_functions(env, exports, functions, sizeof(functions) / sizeof(functions[0]));
 }

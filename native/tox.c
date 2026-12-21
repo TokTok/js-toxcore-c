@@ -78,12 +78,14 @@ static bool set_options(napi_env env, napi_value object, Tox_Options *options)
         }
     }
 
+    /* TODO(iphydf): Toxcore renames the proxy and savedata types to
+     * `Tox_Options_Proxy_Type` and `Tox_Options_Savedata_Type`. */
     if (option(&c, object, "proxy_type")) {
-        static const Tox_Options_Proxy_Type types[] = {TOX_OPTIONS_PROXY_TYPE_NONE,
-            TOX_OPTIONS_PROXY_TYPE_HTTP, TOX_OPTIONS_PROXY_TYPE_SOCKS5};
-        const char *names[] = {tox_options_proxy_type_to_string(types[0]),
-            tox_options_proxy_type_to_string(types[1]), tox_options_proxy_type_to_string(types[2])};
-        const size_t index = arg_enum(&c, "proxy.type", "TOX_OPTIONS_PROXY_TYPE_", names, 3);
+        static const Tox_Proxy_Type types[]
+            = {TOX_PROXY_TYPE_NONE, TOX_PROXY_TYPE_HTTP, TOX_PROXY_TYPE_SOCKS5};
+        const char *names[] = {tox_proxy_type_to_string(types[0]),
+            tox_proxy_type_to_string(types[1]), tox_proxy_type_to_string(types[2])};
+        const size_t index = arg_enum(&c, "proxy.type", "TOX_PROXY_TYPE_", names, 3);
 
         if (c.ok) {
             tox_options_set_proxy_type(options, types[index]);
@@ -102,12 +104,11 @@ static bool set_options(napi_env env, napi_value object, Tox_Options *options)
     }
 
     if (option(&c, object, "savedata_type")) {
-        static const Tox_Options_Savedata_Type types[] = {TOX_OPTIONS_SAVEDATA_TYPE_NONE,
-            TOX_OPTIONS_SAVEDATA_TYPE_TOX_SAVE, TOX_OPTIONS_SAVEDATA_TYPE_SECRET_KEY};
-        const char *names[] = {tox_options_savedata_type_to_string(types[0]),
-            tox_options_savedata_type_to_string(types[1]),
-            tox_options_savedata_type_to_string(types[2])};
-        const size_t index = arg_enum(&c, "savedata.type", "TOX_OPTIONS_SAVEDATA_TYPE_", names, 3);
+        static const Tox_Savedata_Type types[]
+            = {TOX_SAVEDATA_TYPE_NONE, TOX_SAVEDATA_TYPE_TOX_SAVE, TOX_SAVEDATA_TYPE_SECRET_KEY};
+        const char *names[] = {tox_savedata_type_to_string(types[0]),
+            tox_savedata_type_to_string(types[1]), tox_savedata_type_to_string(types[2])};
+        const size_t index = arg_enum(&c, "savedata.type", "TOX_SAVEDATA_TYPE_", names, 3);
 
         if (c.ok) {
             tox_options_set_savedata_type(options, types[index]);
@@ -601,6 +602,9 @@ static napi_value js_tox_self_get_tcp_port(napi_env env, napi_callback_info info
 
 bool define_tox(napi_env env, napi_value exports)
 {
+    /* TODO(iphydf): Toxcore renames `tox_hash_length` and `tox_file_id_length`
+     * to `*_size`, and `tox_max_custom_packet_size` and
+     * `tox_group_max_password_size` to `*_length`. */
     const Constant constants[] = {
         {"PUBLIC_KEY_SIZE", tox_public_key_size()},
         {"SECRET_KEY_SIZE", tox_secret_key_size()},
@@ -608,15 +612,15 @@ bool define_tox(napi_env env, napi_value exports)
         {"CONFERENCE_ID_SIZE", tox_conference_id_size()},
         {"NOSPAM_SIZE", tox_nospam_size()},
         {"ADDRESS_SIZE", tox_address_size()},
-        {"HASH_SIZE", tox_hash_size()},
-        {"FILE_ID_SIZE", tox_file_id_size()},
+        {"HASH_SIZE", tox_hash_length()},
+        {"FILE_ID_SIZE", tox_file_id_length()},
         {"GROUP_CHAT_ID_SIZE", tox_group_chat_id_size()},
         {"GROUP_PEER_PUBLIC_KEY_SIZE", tox_group_peer_public_key_size()},
         {"MAX_NAME_LENGTH", tox_max_name_length()},
         {"MAX_STATUS_MESSAGE_LENGTH", tox_max_status_message_length()},
         {"MAX_FRIEND_REQUEST_LENGTH", tox_max_friend_request_length()},
         {"MAX_MESSAGE_LENGTH", tox_max_message_length()},
-        {"MAX_CUSTOM_PACKET_LENGTH", tox_max_custom_packet_length()},
+        {"MAX_CUSTOM_PACKET_LENGTH", tox_max_custom_packet_size()},
         {"MAX_FILENAME_LENGTH", tox_max_filename_length()},
         {"MAX_HOSTNAME_LENGTH", tox_max_hostname_length()},
         {"GROUP_MAX_TOPIC_LENGTH", tox_group_max_topic_length()},
@@ -625,7 +629,7 @@ bool define_tox(napi_env env, napi_value exports)
         {"GROUP_MAX_CUSTOM_LOSSY_PACKET_LENGTH", tox_group_max_custom_lossy_packet_length()},
         {"GROUP_MAX_CUSTOM_LOSSLESS_PACKET_LENGTH", tox_group_max_custom_lossless_packet_length()},
         {"GROUP_MAX_GROUP_NAME_LENGTH", tox_group_max_group_name_length()},
-        {"GROUP_MAX_PASSWORD_LENGTH", tox_group_max_password_length()},
+        {"GROUP_MAX_PASSWORD_LENGTH", tox_group_max_password_size()},
     };
     const napi_property_descriptor functions[] = {
         FUNCTION(tox_new),

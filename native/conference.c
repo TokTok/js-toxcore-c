@@ -25,7 +25,7 @@ static napi_value js_tox_conference_new(napi_env env, napi_callback_info info)
 static napi_value js_tox_conference_delete(napi_env env, napi_callback_info info)
 {
     Call c = call_start(env, info, 2);
-    Tox *tox = arg_tox(&c);
+    Instance *instance = arg_live_instance(&c);
     const Tox_Conference_Number conference_number = arg_u32(&c, "conference_number");
 
     if (!c.ok) {
@@ -33,9 +33,11 @@ static napi_value js_tox_conference_delete(napi_env env, napi_callback_info info
     }
 
     Tox_Err_Conference_Delete err;
-    tox_conference_delete(tox, conference_number, &err);
+    tox_conference_delete(instance->tox, conference_number, &err);
     CHECK_ERROR(env, err, Tox_Err_Conference_Delete, TOX_ERR_CONFERENCE_DELETE_,
         tox_err_conference_delete_to_string, "tox_conference_delete");
+    /* TODO(iphydf): Remove with `Keys`. */
+    forget_conference_keys(instance, conference_number);
     return NULL;
 }
 
