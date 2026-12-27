@@ -7,4 +7,7 @@ restylers:
       include:
         - "**/*.c*"
         - "**/*.h*"
+  # clang-format formats the C code. astyle would undo it.
+  - astyle:
+      enabled: false
   - "*"

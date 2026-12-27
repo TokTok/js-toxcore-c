@@ -19,9 +19,9 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./encryptsave": {
-      "types": "./dist/encryptsave.d.ts",
-      "default": "./dist/encryptsave.js"
+    "./toxencryptsave": {
+      "types": "./dist/toxencryptsave.d.ts",
+      "default": "./dist/toxencryptsave.js"
     },
     "./toxav": {
       "types": "./dist/toxav.d.ts",
@@ -51,9 +51,9 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "install": "node-gyp rebuild",
+    "install": "node-gyp rebuild -j max",
     "build": "tsc",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc -p test",
     "test": "node --conditions=source --test test/*.test.ts test/sync/*.test.ts"
   },
   "dependencies": {

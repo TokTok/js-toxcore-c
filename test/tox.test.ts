@@ -10,7 +10,6 @@ import {
   PUBLIC_KEY_SIZE,
   SetInfoError,
   Tox,
-  type LogMessage,
 } from "../src/index.ts";
 
 test("the address starts with the public key", () => {
@@ -34,13 +33,29 @@ test("disposing twice is fine", () => {
 
 test("savedata makes the same Tox again", () => {
   using first = new Tox();
-  using second = new Tox({ savedata: { type: "TOX_SAVE", data: first.savedata } });
+  using second = new Tox({ savedataType: "TOX_SAVE", savedataData: first.savedata });
+  assert.deepEqual(second.publicKey, first.publicKey);
+});
+
+test("a getter in the options can free the savedata", () => {
+  using first = new Tox();
+  const { savedata } = first;
+  const buffer = new ArrayBuffer(savedata.length, { maxByteLength: savedata.length });
+  new Uint8Array(buffer).set(savedata);
+  using second = new Tox({
+    savedataType: "TOX_SAVE",
+    savedataData: new Uint8Array(buffer),
+    get experimentalDisableDns() {
+      buffer.resize(0);
+      return true;
+    },
+  });
   assert.deepEqual(second.publicKey, first.publicKey);
 });
 
 test("bad savedata throws a NewError", () => {
   assert.throws(
-    () => new Tox({ savedata: { type: "TOX_SAVE", data: new Uint8Array([1, 2, 3]) } }),
+    () => new Tox({ savedataType: "TOX_SAVE", savedataData: new Uint8Array([1, 2, 3]) }),
     (err) => err instanceof NewError && err.code === "LOAD_BAD_FORMAT"
   );
 });
@@ -90,22 +105,27 @@ test(
       ...[0, 0, 0, 0, 100, 0, 0xce, 0x01],
       ...[0, 0, 0, 0, 0xff, 0, 0xce, 0x01]
     );
-    const { promise, resolve } = Promise.withResolvers<LogMessage>();
+    const { promise, resolve } = Promise.withResolvers<[string, number, string, string]>();
     using tox = new Tox({
-      savedata: { type: "TOX_SAVE", data: savedata },
-      logCallback: (message) => {
-        if (message.level === "ERROR") {
-          resolve({ ...message, message: `${message.message} (${tox.address.length})` });
+      savedataType: "TOX_SAVE",
+      savedataData: savedata,
+      logCallback: (level, file, line, func, message) => {
+        if (level === "ERROR") {
+          resolve([file, line, func, `${message} (${tox.address.length})`]);
         }
       },
     });
-    const message = await promise;
-    assert.match(message.message, /unrecognized part.*\(38\)$/);
-    assert.match(message.file, /tox\.c$/);
-    assert.ok(message.line > 0);
-    assert.ok(message.func.length > 0);
+    const [file, line, func, message] = await promise;
+    assert.match(message, /unrecognized part.*\(38\)$/);
+    assert.match(file, /tox\.c$/);
+    assert.ok(line > 0);
+    assert.ok(func.length > 0);
   }
 );
+
+test("a log callback that isn't a function throws", () => {
+  assert.throws(() => new Tox({ logCallback: null as never }), TypeError);
+});
 
 test("a host with a NUL in it throws instead of being cut short", () => {
   using tox = new Tox();

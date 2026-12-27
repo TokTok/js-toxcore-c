@@ -7,7 +7,8 @@ if (requireNodeAddon === undefined) {
 }
 
 /**
- * The C addon, loaded by the host. We pass the path of the addon in this
+ * The C++ addon, loaded by the host. We pass the path of the addon in this
  * package, and the host finds the file.
  */
-export const addon: unknown = requireNodeAddon("js-toxcore-c/build/Release/toxcore.node");
+const addon: any = requireNodeAddon("js-toxcore-c/build/Release/toxcore.node");
+export default addon;

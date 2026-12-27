@@ -2,13 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout } from "node:timers/promises";
 
-import {
-  Tox,
-  type FriendConnectionStatusEvent,
-  type FriendMessageEvent,
-  type FriendRequestEvent,
-  type ToxEvent,
-} from "../src/index.ts";
+import { Tox, type ToxEvent, type ToxEventOf } from "../src/index.ts";
 import { befriend, run } from "./util.ts";
 
 const options = { localDiscoveryEnabled: false, ipv6Enabled: false };
@@ -43,7 +37,7 @@ test("a friend request and a message arrive with the sender's key", async () => 
   const request = await waitFor(
     toxes,
     alice,
-    (e): e is FriendRequestEvent => e.type === "FRIEND_REQUEST"
+    (e): e is ToxEventOf<"FRIEND_REQUEST"> => e.type === "FRIEND_REQUEST"
   );
   assert.deepEqual(request.publicKey, bob.publicKey);
   assert.deepEqual(request.message, text.encode("hello alice"));
@@ -52,15 +46,15 @@ test("a friend request and a message arrive with the sender's key", async () => 
   await waitFor(
     toxes,
     bob,
-    (e): e is FriendConnectionStatusEvent =>
+    (e): e is ToxEventOf<"FRIEND_CONNECTION_STATUS"> =>
       e.type === "FRIEND_CONNECTION_STATUS" && e.connectionStatus !== "NONE"
   );
 
-  bob.friendByPublicKey(alice.publicKey).sendMessage("hi");
+  bob.friendByPublicKey(alice.publicKey).sendMessage("NORMAL", "hi");
   const message = await waitFor(
     toxes,
     alice,
-    (e): e is FriendMessageEvent => e.type === "FRIEND_MESSAGE"
+    (e): e is ToxEventOf<"FRIEND_MESSAGE"> => e.type === "FRIEND_MESSAGE"
   );
   assert.deepEqual(message.friend.publicKey, bob.publicKey);
   assert.equal(message.messageType, "NORMAL");
@@ -95,7 +89,7 @@ test("disposing the Tox while handling an event of events() ends them", async ()
   using alice = new Tox(options);
   const bob = new Tox(options);
   const [toBob] = await befriend(alice, bob);
-  toBob.sendMessage("hi");
+  toBob.sendMessage("NORMAL", "hi");
   const iterate = setInterval(() => alice.iterate(), 50);
   try {
     for await (const event of bob.events()) {
