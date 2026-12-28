@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { getSalt, isDataEncrypted, PassKey, passDecrypt, passEncrypt } from "../src/encryptsave.ts";
-import { DecryptionError, GetSaltError, Tox } from "../src/index.ts";
+import { Tox } from "../src/index.ts";
+import {
+  DecryptionError,
+  getSalt,
+  GetSaltError,
+  isDataEncrypted,
+  PassKey,
+  passDecrypt,
+  passEncrypt,
+} from "../src/toxencryptsave.ts";
 import { options } from "./util.ts";
 
 const data = new TextEncoder().encode("secret data");
@@ -42,7 +50,8 @@ test("an encrypted savedata makes the same Tox again", () => {
   const encrypted = passEncrypt(tox.savedata, "passphrase");
   using again = new Tox({
     ...options,
-    savedata: { type: "TOX_SAVE", data: passDecrypt(encrypted, "passphrase") },
+    savedataType: "TOX_SAVE",
+    savedataData: passDecrypt(encrypted, "passphrase"),
   });
   assert.deepEqual(again.publicKey, tox.publicKey);
 });

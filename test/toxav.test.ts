@@ -4,10 +4,10 @@ import { test } from "node:test";
 
 import { Tox, type Friend } from "../src/index.ts";
 import {
-  CallControlError,
-  CallError,
-  NewError,
-  SendFrameError,
+  AvCallControlError,
+  AvCallError,
+  AvNewError,
+  AvSendFrameError,
   ToxAV,
   type ToxAVEvent,
 } from "../src/toxav.ts";
@@ -118,11 +118,14 @@ test("calls to a friend of another Tox fail like a missing friend", () => {
   using alice = new Tox(options);
   using bob = new Tox(options);
   using aliceAV = new ToxAV(alice);
+  alice.friendAddNorequest(bob.publicKey);
   const ofBob = bob.friendAddNorequest(alice.publicKey);
-  assert.throws(
-    () => aliceAV.call(ofBob, 48, 0),
-    (err) => err instanceof CallError && err.code === "FRIEND_NOT_FOUND"
-  );
+  const call = () => aliceAV.call(ofBob, 48, 0);
+  const notFound = (err: unknown) => err instanceof AvCallError && err.code === "FRIEND_NOT_FOUND";
+  assert.throws(call, notFound);
+  // It's only readonly in TypeScript.
+  Object.assign(aliceAV, { tox: bob });
+  assert.throws(call, notFound);
 });
 
 test("controlling a call that isn't there throws", () => {
@@ -132,7 +135,7 @@ test("controlling a call that isn't there throws", () => {
   const toBob = alice.friendAddNorequest(bob.publicKey);
   assert.throws(
     () => aliceAV.callControl(toBob, "PAUSE"),
-    (err) => err instanceof CallControlError && err.code === "FRIEND_NOT_IN_CALL"
+    (err) => err instanceof AvCallControlError && err.code === "FRIEND_NOT_IN_CALL"
   );
   assert.throws(() => aliceAV.callControl(toBob, "HANG_UP" as never), RangeError);
 });
@@ -145,13 +148,10 @@ test("frames of the wrong size throw instead of crashing", () => {
   const plane = new Uint8Array(4);
   assert.throws(() => aliceAV.videoSendFrame(toBob, 64, 48, plane, plane, plane), RangeError);
   assert.throws(() => aliceAV.audioSendFrame(toBob, new Int16Array(3), 2, 48000), RangeError);
-  assert.throws(
-    () => aliceAV.audioSendFrame(toBob, new Int16Array(960), 0, 48000),
-    (err) => err instanceof SendFrameError && err.code === "INVALID"
-  );
+  assert.throws(() => aliceAV.audioSendFrame(toBob, new Int16Array(960), 0, 48000), RangeError);
   assert.throws(
     () => aliceAV.audioSendFrame(toBob, new Int16Array(0), 2, 48000),
-    (err) => err instanceof SendFrameError && err.code === "FRIEND_NOT_IN_CALL"
+    (err) => err instanceof AvSendFrameError && err.code === "FRIEND_NOT_IN_CALL"
   );
 });
 
@@ -160,7 +160,7 @@ test("a Tox has at most one ToxAV", () => {
   using av = new ToxAV(tox);
   assert.throws(
     () => new ToxAV(tox),
-    (err) => err instanceof NewError && err.code === "MULTIPLE"
+    (err) => err instanceof AvNewError && err.code === "MULTIPLE"
   );
   av[Symbol.dispose]();
   using again = new ToxAV(tox);

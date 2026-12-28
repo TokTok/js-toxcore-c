@@ -12,12 +12,12 @@ test("a file arrives in chunks", async () => {
   const [bobOfAlice] = await befriend(alice, bob);
 
   const content = text.encode("hello file transfer");
-  const sent = bobOfAlice.fileSend(FileKind.DATA, BigInt(content.length), "hello.txt");
+  const sent = bobOfAlice.fileSend(FileKind.DATA, BigInt(content.length), undefined, "hello.txt");
   const chunks: Uint8Array[] = [];
   await run([alice, bob], (tox, event) => {
     switch (event.type) {
       case "FILE_RECV":
-        assert.deepEqual(event.file.id, sent.id);
+        assert.deepEqual(event.file.fileId, sent.fileId);
         assert.deepEqual(event.filename, text.encode("hello.txt"));
         assert.equal(event.fileSize, BigInt(content.length));
         event.file.control("RESUME");
@@ -42,7 +42,7 @@ test("a cancelled file's event still names the file", async () => {
   using bob = new Tox(options);
   const [bobOfAlice] = await befriend(alice, bob);
 
-  const sent = bobOfAlice.fileSend(FileKind.DATA, 1000n, "cancelled.txt");
+  const sent = bobOfAlice.fileSend(FileKind.DATA, 1000n, undefined, "cancelled.txt");
   let cancelled: File | undefined;
   await run([alice, bob], (tox, event) => {
     if (event.type === "FILE_RECV") {
@@ -53,7 +53,7 @@ test("a cancelled file's event still names the file", async () => {
     }
   });
   assert.ok(cancelled);
-  assert.equal(cancelled.serial, sent.serial);
+  assert.deepEqual(cancelled.fileId, sent.fileId);
   assert.equal(cancelled.exists, false);
   assert.throws(
     () => cancelled?.control("RESUME"),
@@ -61,31 +61,35 @@ test("a cancelled file's event still names the file", async () => {
   );
 });
 
-test("a file sent again with the same id is another file", async () => {
+test("a cancelled file isn't mixed up with the next one", async () => {
   using alice = new Tox(options);
   using bob = new Tox(options);
   const [bobOfAlice] = await befriend(alice, bob);
 
   // Avatars use the hash as the file id.
   const hash = new Uint8Array(32).fill(7);
-  bobOfAlice.fileSend(FileKind.AVATAR, 1000n, "avatar.png", hash);
+  const sent = bobOfAlice.fileSend(FileKind.DATA, 1000n, undefined, "first");
   let first: File | undefined;
   await run([alice, bob], (tox, event) => {
-    if (tox === bob && event.type === "FILE_RECV" && first === undefined) {
+    if (tox === bob && event.type === "FILE_RECV") {
       first = event.file;
-      event.file.control("CANCEL");
-    } else if (tox === alice && event.type === "FILE_RECV_CONTROL") {
-      bobOfAlice.fileSend(FileKind.AVATAR, 1000n, "avatar.png", hash);
+      return true;
+    }
+  });
+  // Bob receives both events in the same iteration. The second transfer reuses the same file number.
+  sent.control("CANCEL");
+  const next = bobOfAlice.fileSend(FileKind.DATA, 1000n, hash, "second");
+  assert.equal(next.number, sent.number);
+
+  let cancelled: File | undefined;
+  await run([alice, bob], (tox, event) => {
+    if (tox === bob && event.type === "FILE_RECV_CONTROL") {
+      cancelled = event.file;
     } else if (tox === bob && event.type === "FILE_RECV") {
-      assert.ok(first);
-      assert.equal(event.file.number, first.number);
-      assert.deepEqual(event.file.id, hash);
-      assert.equal(first.exists, false);
-      assert.throws(
-        () => first?.control("RESUME"),
-        (err) => err instanceof FileControlError && err.code === "NOT_FOUND"
-      );
-      assert.notEqual(event.file.serial, first.serial);
+      assert.deepEqual(cancelled?.fileId, first?.fileId);
+      assert.equal(cancelled?.number, event.file.number);
+      assert.equal(cancelled?.exists, false);
+      assert.deepEqual(event.file.fileId, hash);
       return true;
     }
   });

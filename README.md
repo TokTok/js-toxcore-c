@@ -10,10 +10,10 @@ using tox = new Tox();
 console.log(Buffer.from(tox.address).toString("hex"));
 ```
 
-The savedata encryption of toxcore is in `js-toxcore-c/encryptsave`:
+The savedata encryption of toxcore is in `js-toxcore-c/toxencryptsave`:
 
 ```ts
-import { passDecrypt, passEncrypt } from "js-toxcore-c/encryptsave";
+import { passDecrypt, passEncrypt } from "js-toxcore-c/toxencryptsave";
 ```
 
 Audio and video calls are in `js-toxcore-c/toxav`:
@@ -34,10 +34,12 @@ import { PairingLink, Replica } from "js-toxcore-c/sync";
 
 ## Building
 
-The bindings are a Node-API addon written in C, with the API in TypeScript on
-top. `npm install` builds the addon with node-gyp, which finds toxcore with
-`pkg-config`. Node 24 runs the TypeScript sources as they are, so the tests need
-no build step:
+The bindings are a Node-API addon written in C++, with the API in TypeScript on
+top. Most of both is generated from the toxcore headers with
+[ApiGen](https://github.com/TokTok/hs-apigen). `npm install` builds the addon
+with node-gyp, which finds toxcore with `pkg-config`. It needs GCC 13, clang 18
+or newer. Node 24 runs the TypeScript sources as they are, so the tests need no
+build step:
 
 ```sh
 npm install

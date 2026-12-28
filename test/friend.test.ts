@@ -19,7 +19,7 @@ test("a friend added by public key has that key", () => {
   const friend = tox.friendAddNorequest(other.publicKey);
   assert.deepEqual(friend.publicKey, other.publicKey);
   assert.deepEqual(
-    tox.friends().map((f) => f.number),
+    tox.friendList.map((f) => f.number),
     [friend.number]
   );
   assert.equal(tox.friendByPublicKey(other.publicKey).number, friend.number);
@@ -69,7 +69,7 @@ test("empty text and packets throw the C error for empty ones", () => {
   using other = new Tox(options);
   const friend = tox.friendAddNorequest(other.publicKey);
   assert.throws(
-    () => friend.sendMessage(""),
+    () => friend.sendMessage("NORMAL", ""),
     (err) => err instanceof FriendSendMessageError && err.code === "EMPTY"
   );
   assert.throws(
@@ -87,5 +87,5 @@ test("a string with a NUL in it is no message type", () => {
   using tox = new Tox(options);
   using other = new Tox(options);
   const friend = tox.friendAddNorequest(other.publicKey);
-  assert.throws(() => friend.sendMessage("hi", "NORMAL\0" as MessageType), RangeError);
+  assert.throws(() => friend.sendMessage("NORMAL\0" as MessageType, "hi"), RangeError);
 });
